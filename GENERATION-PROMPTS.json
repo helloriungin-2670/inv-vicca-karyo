@@ -1,0 +1,42 @@
+{
+  "project": "inv-vicca-karyo",
+  "theme": "Custom Harmony Heirloom Watercolor Pop-Up (100% Freshly Generated, Non-Chinese)",
+  "generatedAssets": [
+    {
+      "id": "main",
+      "file": "wedding_ring_pedestal_centerpiece_1796707417742.jpg",
+      "aspectRatio": "3:2",
+      "prompt": "Isolated heirloom watercolor/gouache illustration of an ornate scalloped pearl-ivory and antique champagne-gold porcelain pedestal bowl holding a dusty-lavender velvet pillow with two intertwined brushed-gold wedding rings and a draped ivory pearl strand, surrounded by periwinkle-blue hydrangeas, pastel peach-apricot English roses, lavender-pink phalaenopsis orchids, jasmine buds, sage leaves, and a champagne silk bow on pure #FFFFFF white background."
+    },
+    {
+      "id": "flowers",
+      "file": "floral_urn_ornament_1796707219241.jpg",
+      "aspectRatio": "3:4",
+      "prompt": "Isolated heirloom watercolor/gouache illustration of a fluted pearl-ivory porcelain pedestal urn with champagne-gold trim, silk bow, and draped pearl strand overflowing with periwinkle hydrangeas, pastel peach-apricot English roses, blush peony, lavender-pink phalaenopsis orchids, ivory jasmine, and sage eucalyptus on pure #FFFFFF white background."
+    },
+    {
+      "id": "plate",
+      "file": "wedding_nameplate_plaque_1796703523106.jpg",
+      "aspectRatio": "3:2",
+      "prompt": "Isolated horizontal scalloped warm pearl-ivory wedding nameplate plaque with dusty lavender-mauve and champagne-gold double trim, centered top embossed ivory-and-gold five-petal blossom crest, and small hydrangea/peach rosebud/sage clusters at outer bottom corners on pure #FFFFFF white background."
+    },
+    {
+      "id": "seal",
+      "file": "lavender_mauve_rose_wax_seal_1796707853763.jpg",
+      "aspectRatio": "1:1",
+      "prompt": "Isolated tactile heirloom watercolor/gouache illustration of a round organic wavy-edged dusty lavender-mauve and antique champagne-gold wax seal featuring an embossed botanical English garden rose, leaves, and tiny luminous ivory pearls on pure #FFFFFF white background."
+    },
+    {
+      "id": "backdrop",
+      "file": "wedding_curtain_garden_backdrop_1796707798812.jpg",
+      "aspectRatio": "1:1",
+      "prompt": "Full-bleed painterly watercolor/gouache wedding backdrop with sweeping dusty steel-blue silk satin curtains, draped pearl strands, and floral tiebacks framing a huge luminous uncluttered pearl-ivory and whisper-lavender upper/center expanse above a misty classical stone garden path bordered by blue hydrangeas, peach roses, lavender orchids, jasmine, and sage foliage."
+    },
+    {
+      "id": "floor",
+      "file": "wedding_stationery_floor_card_1796708002638.jpg",
+      "aspectRatio": "1:1",
+      "prompt": "Flat overhead heirloom wedding stationery floor card in warm pearl-ivory handmade cotton paper edged with a delicate champagne-gold hairline and tiny pearl-bead border frame, with small symmetrical painterly clusters of periwinkle hydrangeas, peach rosebuds, lavender orchid buds, and sage leaves in the bottom corners."
+    }
+  ]
+}
