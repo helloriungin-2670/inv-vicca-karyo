@@ -29,7 +29,7 @@ export const rsvpEndpoint = ''
 export const content = {
   envelope: {
     brand: 'riungin.id',
-    initials: 'Vicca & Karyo',
+    initials: 'Vicca & KBU',
     subtitle: 'Walimatul ‘Ursy',
     guestPrefix: 'Kepada Yth.',
     defaultGuest: 'Tamu Undangan',
