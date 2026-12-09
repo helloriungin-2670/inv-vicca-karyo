@@ -38,8 +38,8 @@ export function readSavedRsvp(uid = '') {
   }
 }
 
-function parsePaxFromNotes(notes) {
-  const m = String(notes || '').match(/(\d+\+?)\s*(?:pax|tamu|orang)/i)
+function parsePaxValue(raw) {
+  const m = String(raw || '').match(/(\d+\+?)/)
   return m ? m[1] : ''
 }
 
@@ -51,7 +51,7 @@ export async function fetchRemoteRsvp(uid, endpointUrl) {
     if (!res.ok) return null
     const data = await res.json()
     if (!data?.found) return null
-    const parsedPax = data.pax ? String(data.pax) : parsePaxFromNotes(data.notes)
+    const parsedPax = parsePaxValue(data.pax || data.notes)
     const record = data.attendance
       ? {
           uid: data.uid || uid,

@@ -1,22 +1,22 @@
 /**
- * GOOGLE APPS SCRIPT DATABASE (GENERAL / REUSABLE) - UNDANGAN DIGITAL
+ * GOOGLE APPS SCRIPT DATABASE - UNDANGAN WALIMATUL 'URSY VICCA & KBU
  * ------------------------------------------------------------------
- * Struktur Sheet "Daftar Tamu" yang ringkas & fleksibel (5 kolom):
+ * Terintegrasi dengan link undangan: https://vicca-kbu.riungin.my.id/
+ * Struktur Sheet "Daftar Tamu" (5 kolom):
  *   1. Nama               (Nama tamu undangan)
  *   2. Link               (Link undangan personal ?to=Nama&uid=Kode)
  *   3. Kehadiran          (Hadir / Tidak Hadir)
- *   4. Notes              (General: hasil tebakan Boy/Girl, jumlah Pax, catatan, dll)
+ *   4. Pax                (Jumlah tamu yang hadir, misal: 1 Pax, 2 Pax, 3 Pax, 4+ Pax, atau -)
  *   5. Waktu Konfirmasi   (Timestamp saat tamu mengirim konfirmasi)
  *
  * Fitur:
- * - Reusable untuk berbagai jenis undangan (Gender Reveal, Wedding, Birthday, dll).
  * - Generate Link bekerja di tab aktif maupun tab "Daftar Tamu", tanpa kolom UID terpisah.
  * - Kode unik `uid` disisipkan langsung di dalam URL pada kolom "Link" sehingga tetap
  *   mendukung pencocokan tepat & cek status lintas perangkat tanpa menambah kolom baru.
  */
 
-// Ganti dengan URL website undangan setelah deploy (tanpa garis miring di akhir)
-const BASE_URL_UNDANGAN = "https://inv-vicca-karyo.vercel.app";
+// URL website undangan resmi (tanpa garis miring di akhir)
+const BASE_URL_UNDANGAN = "https://vicca-kbu.riungin.my.id";
 
 const SHEET_NAME = "Daftar Tamu";
 
@@ -24,7 +24,7 @@ const DEFAULT_HEADERS = [
   "Nama",
   "Link",
   "Kehadiran",
-  "Notes",
+  "Pax",
   "Waktu Konfirmasi"
 ];
 
@@ -93,22 +93,22 @@ function looksLikeHeaderRow(rowValues) {
   const joined = rowValues
     .map(function (v) { return String(v || "").trim().toLowerCase(); })
     .join(" | ");
-  return /\b(nama|name|tamu|guest|link|url|kehadiran|hadir|status|notes|catatan|waktu|time)\b/.test(joined);
+  return /\b(nama|name|tamu|guest|link|url|kehadiran|hadir|status|pax|jumlah|notes|catatan|waktu|time)\b/.test(joined);
 }
 
 /**
- * Terapkan styling header 5 kolom
+ * Terapkan styling header 5 kolom (nuansa Harmony Steel-Blue)
  */
 function styleHeaderRow(sheet, colCount) {
   sheet.getRange(1, 1, 1, colCount)
     .setFontWeight("bold")
-    .setBackground("#6c4f3b")
-    .setFontColor("#faf5ec");
+    .setBackground("#547194")
+    .setFontColor("#f6ecda");
   sheet.setFrozenRows(1);
 }
 
 /**
- * Menyiapkan header 5 kolom pada sheet aktif (tidak meninggalkan data lama di sheet lain)
+ * Menyiapkan header 5 kolom pada sheet aktif (Nama, Link, Kehadiran, Pax, Waktu Konfirmasi)
  */
 function setupSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -139,7 +139,7 @@ function setupSheet() {
           if (target === "nama") return h.includes("nama") || h === "name" || h.includes("tamu");
           if (target === "link") return h.includes("link") || h.includes("url");
           if (target === "kehadiran") return h.includes("hadir") || h.includes("kehadiran") || h.includes("status");
-          if (target === "notes") return h.includes("note") || h.includes("catatan") || h.includes("tebakan") || h.includes("pax");
+          if (target === "pax") return h.includes("pax") || h.includes("jumlah") || h.includes("note") || h.includes("catatan");
           if (target.includes("waktu")) return h.includes("waktu") || h.includes("time") || h.includes("tanggal");
           return false;
         });
@@ -158,7 +158,7 @@ function setupSheet() {
 
   try {
     const ui = SpreadsheetApp.getUi();
-    if (ui) ui.alert("Header Sheet '" + sheet.getName() + "' siap digunakan (Nama, Link, Kehadiran, Notes, Waktu Konfirmasi)!");
+    if (ui) ui.alert("Header Sheet '" + sheet.getName() + "' siap digunakan (Nama, Link, Kehadiran, Pax, Waktu Konfirmasi)!");
   } catch (e) {}
 }
 
@@ -175,7 +175,7 @@ function getColumnMapping(sheet) {
   let colName = -1;
   let colLink = -1;
   let colStatus = -1;
-  let colNotes = -1;
+  let colPax = -1;
   let colTime = -1;
   let colUid = -1;
 
@@ -190,8 +190,8 @@ function getColumnMapping(sheet) {
       colLink = c + 1;
     } else if (colStatus === -1 && (title.includes("hadir") || title.includes("kehadiran") || title.includes("status") || title.includes("rsvp"))) {
       colStatus = c + 1;
-    } else if (colNotes === -1 && (title.includes("note") || title.includes("catatan") || title.includes("tebakan") || title.includes("pax") || title.includes("keterangan") || title.includes("jumlah"))) {
-      colNotes = c + 1;
+    } else if (colPax === -1 && (title.includes("pax") || title.includes("jumlah") || title.includes("tamu hadir") || title.includes("orang") || title.includes("note") || title.includes("catatan") || title.includes("keterangan"))) {
+      colPax = c + 1;
     } else if (colTime === -1 && (title.includes("waktu") || title.includes("time") || title.includes("tanggal") || title.includes("konfirmasi") || title.includes("date"))) {
       colTime = c + 1;
     }
@@ -214,24 +214,24 @@ function getColumnMapping(sheet) {
   colName = claim(colName, 1);
   colLink = claim(colLink, 2);
   colStatus = claim(colStatus, 3);
-  colNotes = claim(colNotes, 4);
+  colPax = claim(colPax, 4);
   colTime = claim(colTime, 5);
 
-  const totalCols = Math.max(scanCols, colName, colLink, colStatus, colNotes, colTime, colUid);
+  const totalCols = Math.max(scanCols, colName, colLink, colStatus, colPax, colTime, colUid);
 
   return {
     uid: colUid,
     name: colName,
     link: colLink,
     status: colStatus,
-    notes: colNotes,
+    pax: colPax,
     time: colTime,
     totalCols: totalCols
   };
 }
 
 /**
- * Helper pembuat link undangan personal
+ * Helper pembuat link undangan personal ke https://vicca-kbu.riungin.my.id/
  */
 function buildPersonalLink(name, uid) {
   const base = String(BASE_URL_UNDANGAN || "").replace(/\/+$/, "");
@@ -270,12 +270,12 @@ function generateUIDAndLinks() {
 
   const mapping = getColumnMapping(sheet);
 
-  // Pastikan header Link, Kehadiran, Notes, Waktu Konfirmasi terisi jika masih kosong
+  // Pastikan header Nama, Link, Kehadiran, Pax, Waktu Konfirmasi terisi jika masih kosong
   const headerVals = sheet.getRange(1, 1, 1, mapping.totalCols).getValues()[0];
   if (!String(headerVals[mapping.name - 1] || "").trim()) sheet.getRange(1, mapping.name).setValue("Nama");
   if (!String(headerVals[mapping.link - 1] || "").trim()) sheet.getRange(1, mapping.link).setValue("Link");
   if (!String(headerVals[mapping.status - 1] || "").trim()) sheet.getRange(1, mapping.status).setValue("Kehadiran");
-  if (!String(headerVals[mapping.notes - 1] || "").trim()) sheet.getRange(1, mapping.notes).setValue("Notes");
+  if (!String(headerVals[mapping.pax - 1] || "").trim()) sheet.getRange(1, mapping.pax).setValue("Pax");
   if (!String(headerVals[mapping.time - 1] || "").trim()) sheet.getRange(1, mapping.time).setValue("Waktu Konfirmasi");
 
   const numRows = lastRow - 1;
@@ -327,46 +327,38 @@ function normalizeAttendance(raw) {
 }
 
 /**
- * Susun teks Notes yang general dari payload (bisa menampung tebakan Boy/Girl, Pax, atau catatan umum)
+ * Susun teks Pax dari payload ("1 Pax", "2 Pax", "3 Pax", "4+ Pax", atau "-")
  */
-function formatNotesFromPayload(payload) {
-  if (payload.notes !== undefined && payload.notes !== null && String(payload.notes).trim() !== "") {
-    return String(payload.notes).trim();
+function formatPaxFromPayload(payload, statusLabel) {
+  if (statusLabel === "Tidak Hadir") return "-";
+
+  const rawPax = payload.pax !== undefined && payload.pax !== null ? String(payload.pax).trim() : "";
+  if (rawPax) {
+    return /pax|tamu|orang/i.test(rawPax) ? rawPax : rawPax + " Pax";
   }
 
-  const parts = [];
-  const guess = String(payload.guess || payload.genderGuess || "").trim();
-  if (guess) {
-    const gl = guess.toLowerCase();
-    if (gl === "boy" || gl === "team boy" || gl === "laki-laki") parts.push("Tebakan: Boy");
-    else if (gl === "girl" || gl === "team girl" || gl === "perempuan") parts.push("Tebakan: Girl");
-    else parts.push(guess);
+  const fallbackNotes = payload.notes !== undefined && payload.notes !== null ? String(payload.notes).trim() : "";
+  if (fallbackNotes && fallbackNotes !== "-") {
+    const match = fallbackNotes.match(/(\d+\+?)/);
+    if (match) return match[1] + " Pax";
+    return fallbackNotes;
   }
 
-  if (payload.pax !== undefined && payload.pax !== null && String(payload.pax).trim() !== "") {
-    parts.push(String(payload.pax).trim() + " Pax");
-  }
-
-  const extra = String(payload.message || payload.catatan || "").trim();
-  if (extra) parts.push(extra);
-
-  return parts.length > 0 ? parts.join(" · ") : "-";
+  return "1 Pax";
 }
 
 /**
- * Deteksi nilai tebakan (boy/girl) dari kolom Notes jika ada
+ * Ekstrak kode nilai Pax ("1", "2", "3", "4+") dari isi sel Google Sheet
  */
-function parseGuessFromNotes(notesText) {
-  const lower = String(notesText || "").toLowerCase();
-  if (/\bboy\b/.test(lower)) return "boy";
-  if (/\bgirl\b/.test(lower)) return "girl";
-  return "";
+function parsePaxCode(paxCellText) {
+  const match = String(paxCellText || "").trim().match(/(\d+\+?)/);
+  return match ? match[1] : "";
 }
 
 /**
  * Handle API GET:
- * - Dengan ?uid=... : Cek data & status konfirmasi tamu tersebut
- * - Tanpa parameter : Ringkasan jumlah tamu & kehadiran
+ * - Dengan ?uid=... : Cek data & status konfirmasi tamu tersebut (beserta Pax)
+ * - Tanpa parameter : Ringkasan jumlah tamu, kehadiran, dan total Pax
  */
 function doGet(e) {
   try {
@@ -375,7 +367,7 @@ function doGet(e) {
       return jsonResponse(
         e && e.parameter && e.parameter.uid
           ? { status: "success", found: false, uid: String(e.parameter.uid).trim() }
-          : { status: "ok", totalGuests: 0, attending: 0, notAttending: 0 }
+          : { status: "ok", totalGuests: 0, attending: 0, notAttending: 0, totalPax: 0 }
       );
     }
 
@@ -392,7 +384,7 @@ function doGet(e) {
 
         if ((linkUid && linkUid === targetUid) || (colUidVal && colUidVal === targetUid)) {
           const statusRaw = String(data[i][mapping.status - 1] || "").trim();
-          const notesRaw = String(data[i][mapping.notes - 1] || "").trim();
+          const paxRaw = String(data[i][mapping.pax - 1] || "").trim();
           const timeVal = data[i][mapping.time - 1];
           const attendanceCode =
             statusRaw.toLowerCase() === "hadir" ? "hadir"
@@ -405,8 +397,8 @@ function doGet(e) {
             uid: linkUid || colUidVal || String(e.parameter.uid).trim(),
             name: String(data[i][mapping.name - 1] || "").trim(),
             attendance: attendanceCode,
-            notes: notesRaw,
-            guess: parseGuessFromNotes(notesRaw),
+            pax: attendanceCode === "hadir" ? (parsePaxCode(paxRaw) || "1") : "",
+            notes: paxRaw,
             submittedAt: timeVal instanceof Date ? timeVal.toISOString() : (timeVal ? String(timeVal) : "")
           });
         }
@@ -414,21 +406,29 @@ function doGet(e) {
       return jsonResponse({ status: "success", found: false, uid: String(e.parameter.uid).trim() });
     }
 
-    // 2. Ringkasan statistik RSVP
+    // 2. Ringkasan statistik RSVP & total Pax
     let attending = 0;
     let notAttending = 0;
+    let totalPax = 0;
 
     for (let i = 0; i < data.length; i++) {
       const st = String(data[i][mapping.status - 1] || "").trim().toLowerCase();
-      if (st === "hadir") attending++;
-      else if (st) notAttending++;
+      if (st === "hadir") {
+        attending++;
+        const paxCode = parsePaxCode(data[i][mapping.pax - 1]);
+        const paxNum = parseInt(paxCode, 10);
+        totalPax += isNaN(paxNum) ? 1 : paxNum;
+      } else if (st) {
+        notAttending++;
+      }
     }
 
     return jsonResponse({
       status: "ok",
       totalGuests: data.length,
       attending: attending,
-      notAttending: notAttending
+      notAttending: notAttending,
+      totalPax: totalPax
     });
   } catch (err) {
     return jsonResponse({ status: "error", message: err.toString() });
@@ -436,7 +436,7 @@ function doGet(e) {
 }
 
 /**
- * Handle API POST: Menerima RSVP (Nama, Hadir/Tidak, Notes, Waktu Konfirmasi)
+ * Handle API POST: Menerima RSVP (Nama, Hadir/Tidak, Pax, Waktu Konfirmasi)
  */
 function doPost(e) {
   try {
@@ -449,7 +449,7 @@ function doPost(e) {
     const name = payload.name ? String(payload.name).trim() : "";
     const invitedAs = payload.invitedAs ? String(payload.invitedAs).trim() : "";
     const statusLabel = normalizeAttendance(payload.attendance || payload.rsvpStatus);
-    const notesText = formatNotesFromPayload(payload);
+    const paxText = formatPaxFromPayload(payload, statusLabel);
     const now = new Date();
 
     if (!name && !uid) {
@@ -510,7 +510,7 @@ function doPost(e) {
         }
       }
       sheet.getRange(rowIndexToUpdate, mapping.status).setValue(statusLabel);
-      sheet.getRange(rowIndexToUpdate, mapping.notes).setValue(notesText);
+      sheet.getRange(rowIndexToUpdate, mapping.pax).setValue(paxText);
       sheet.getRange(rowIndexToUpdate, mapping.time).setValue(now);
 
       return jsonResponse({
@@ -520,12 +520,12 @@ function doPost(e) {
           uid: uid || extractUidFromLink(sheet.getRange(rowIndexToUpdate, mapping.link).getValue()),
           name: name || String(sheet.getRange(rowIndexToUpdate, mapping.name).getValue() || ""),
           attendance: statusLabel,
-          notes: notesText,
+          pax: paxText,
           submittedAt: now.toISOString()
         }
       });
     } else {
-      // Mode Publik: Buat baris baru otomatis dengan 5 kolom saja
+      // Mode Publik: Buat baris baru otomatis dengan 5 kolom
       const newUid = uid || generateRandomUID(8);
       const effectiveName = name || invitedAs || "Tamu";
       const link = buildPersonalLink(effectiveName, newUid);
@@ -536,7 +536,7 @@ function doPost(e) {
         else if (c === mapping.name) newRow.push(effectiveName);
         else if (c === mapping.link) newRow.push(link);
         else if (c === mapping.status) newRow.push(statusLabel);
-        else if (c === mapping.notes) newRow.push(notesText);
+        else if (c === mapping.pax) newRow.push(paxText);
         else if (c === mapping.time) newRow.push(now);
         else newRow.push("");
       }
@@ -550,7 +550,7 @@ function doPost(e) {
           uid: newUid,
           name: effectiveName,
           attendance: statusLabel,
-          notes: notesText,
+          pax: paxText,
           submittedAt: now.toISOString()
         }
       });
