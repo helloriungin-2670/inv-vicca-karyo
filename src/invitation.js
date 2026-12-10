@@ -5,7 +5,7 @@ import atlas from './atlas.json'
 
 export const music = {
   src: bgmAudio,
-  title: 'Vicca & Karyo — Walimatul ‘Ursy Wedding Music',
+  title: 'Vicca dan KBU — Walimatul ‘Ursy Wedding Music',
 }
 
 const standing = (id, src, crop, width, depth, x = 0, mirrored = false, sway, glow) => ({
@@ -53,7 +53,7 @@ export const content = {
       'https://www.google.com/maps/search/?api=1&query=Lotus+Garden+Cafe+%26+Steak+Jl.+A.+Wahab+Syahranie+No.+01+Samarinda',
     venueAddress: 'Jl. A. Wahab Syahranie No. 01, Samarinda',
     note: 'Merupakan suatu kehormatan bagi kami apabila\nBapak/Ibu/Saudara/i berkenan hadir & memberi doa restu.',
-    signoff: 'Wassalamu’alaikum Wr. Wb. · Vicca & Karyo',
+    signoff: 'Wassalamu’alaikum Wr. Wb. · Vicca dan KBU',
   },
   rsvp: {
     triggerLabel: 'Konfirmasi Kehadiran',
