@@ -216,9 +216,7 @@
 .panel-shadow--lower { transform: translateZ(.4px); filter: blur(3px); }
 .panel-shadow--upper span { clip-path: var(--upper-shape); -webkit-clip-path: var(--upper-shape); transform: var(--upper-cast); transform-origin: center top; opacity: var(--upper-shade, 0); }
 .panel-shadow--lower span { clip-path: var(--lower-shape); -webkit-clip-path: var(--lower-shape); transform: var(--lower-cast); transform-origin: center bottom; opacity: var(--lower-shade, 0); }
-[data-fold="unfolding"] .envelope-panels,
-[data-fold="unfolding"] .paper-panel { will-change: transform; }
 @media (max-width: 768px), (pointer: coarse) {
-  .panel-shadow--upper { filter: blur(2.5px); }
-  .panel-shadow--lower { filter: blur(2px); }
+  .panel-shadow--upper { filter: none; }
+  .panel-shadow--lower { filter: none; }
 }

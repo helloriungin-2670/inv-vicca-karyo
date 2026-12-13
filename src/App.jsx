@@ -342,7 +342,7 @@ export function App() {
       style={{ '--paper-outline-filter': `url("#${paperFilterId}")` }}
     >
       <PaperCutoutFilter id={paperFilterId} />
-      <audio ref={bgm.audioRef} src={music.src} loop preload="auto" playsInline aria-hidden="true" />
+      <audio ref={bgm.audioRef} src={music.src} loop preload="metadata" playsInline aria-hidden="true" />
       <div className="preview-ambient" style={atlasStyle(design.backdrop.art, design.backdrop.crop)} />
       <Diorama design={design} content={content} open={opened} backRef={backRef} floorRef={floorRef} />
       <Envelope config={design.cover} content={content.envelope} guestName={guest.name} />

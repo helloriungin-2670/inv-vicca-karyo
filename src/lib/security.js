@@ -39,6 +39,9 @@ export function isMobileDevice(
     return true
   }
   const touchPoints = typeof nav.maxTouchPoints === 'number' ? nav.maxTouchPoints : 0
+  if (touchPoints > 1 && /Mac/i.test(ua)) {
+    return true
+  }
   const innerWidth = win && typeof win.innerWidth === 'number' ? win.innerWidth : 0
   return touchPoints > 1 && innerWidth > 0 && innerWidth <= 1024
 }
@@ -150,7 +153,7 @@ export function checkDebuggerTimingDelta(
     // Ignore if host CSP disallows Function constructor
     return false
   }
-  return perf.now() - start > 100
+  return perf.now() - start > 250
 }
 
 export function blockInspectionAccess(

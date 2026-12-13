@@ -140,12 +140,22 @@ export function usePaperFold({ locked = false } = {}) {
 
   useLayoutEffect(() => {
     const stage = stageRef.current
+    const pendingFit = { needed: false }
     const measure = () => {
       // Freeze diorama layout when RSVP modal is open or mobile keyboard is active so typing never triggers resize glitches.
       if (lockedRef.current || isTextInputFocused()) return
       const current = animation.current
+      // Avoid layout-thrashing fit() while a 3D fold animation is actively running on mobile Safari.
+      if (current.frame !== null) {
+        pendingFit.needed = true
+        return
+      }
+      pendingFit.needed = false
       if (!Number.isFinite(current.backAngle)) current.backAngle = 90 * (1 - backdropOpenAt(current.progress))
       fit(stage, backRef.current, floorRef.current, current)
+    }
+    animation.current.onIdleFit = () => {
+      if (pendingFit.needed) measure()
     }
     const observer = new ResizeObserver(measure)
     observer.observe(stage)
@@ -195,6 +205,7 @@ export function usePaperFold({ locked = false } = {}) {
       current.backAngle = backAngleAt(current.progress)
       paint(stage, current.cache, current.progress, current.paperAngle, current.backAngle)
       current.frame = elapsed < 1 ? requestAnimationFrame(tick) : null
+      if (!current.frame) current.onIdleFit?.()
     }
     current.frame = requestAnimationFrame(tick)
   }, [])

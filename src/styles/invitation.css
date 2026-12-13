@@ -48,8 +48,10 @@ button, input { font: inherit; -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 768px), (pointer: coarse) {
   .preview-ambient {
-    inset: -20px;
-    filter: blur(18px) brightness(.96) saturate(.95);
+    inset: 0;
+    filter: none;
+    background-image: none !important;
+    background: radial-gradient(circle at 50% 35%, #5c789c, #3d5678 75%);
   }
 }
 .paper-filter-definitions { position: absolute; pointer-events: none; }
@@ -392,8 +394,7 @@ button, input { font: inherit; -webkit-tap-highlight-color: transparent; }
   transform-origin: center bottom;
   transform: translate3d(var(--art-x), -.3px, var(--art-foot)) rotateX(-90deg)
     skewX(calc(var(--paper-upright, var(--art-rise)) * -12deg)) scaleY(var(--paper-shadow-stretch, 1)) scaleX(var(--art-mirror));
-  opacity: calc(.16 - var(--paper-upright, var(--art-rise)) * .05);
-  filter: blur(2.2px);
+  opacity: calc(.14 - var(--paper-upright, var(--art-rise)) * .05);
 }
 .artwork-cast-shadow > span { position: absolute; inset: 0; background: #263952; }
 .artwork-sprite { position: absolute; inset: 0; }
@@ -406,13 +407,11 @@ button, input { font: inherit; -webkit-tap-highlight-color: transparent; }
   transform: rotateX(90deg) translateY(calc(var(--art-foot) - 43px * var(--floor-depth-scale)));
   opacity: var(--paper-upright, var(--art-rise));
   background: radial-gradient(60% 100% at 50% 100%, #24385438, transparent 72%);
-  filter: blur(4px);
 }
 .artwork-sway { transform-origin: 50% 96%; }
 @media (prefers-reduced-motion: no-preference) {
   [data-popup-in-front] .artwork-sway {
     animation: ornament-sway 3.8s var(--ornament-delay) ease-in-out infinite;
-    will-change: transform;
   }
 }
 @keyframes ornament-sway {
@@ -422,8 +421,6 @@ button, input { font: inherit; -webkit-tap-highlight-color: transparent; }
   75% { transform: translate3d(0, -3.5px, 0) rotate(calc(var(--ornament-angle) * -.85)); }
 }
 
-[data-fold="unfolding"] .scene-back,
-[data-fold="unfolding"] .paper-hinge { will-change: transform; }
 @supports (-webkit-touch-callout: none) {
   .artwork-front,
   .artwork-back {

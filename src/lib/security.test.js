@@ -144,7 +144,7 @@ describe('iframe-safe DevTools detection & lifecycle cleanup', () => {
     expect(checkDesktopDimensionHeuristic(zoomed.win, deskNav)).toBe(false)
   })
 
-  test('triggers block on debugger timing delta > 100ms', () => {
+  test('triggers block on debugger timing delta > 250ms', () => {
     const host = createFakeHost()
     let now = 0
     const perf = { now: () => now }
@@ -156,7 +156,7 @@ describe('iframe-safe DevTools detection & lifecycle cleanup', () => {
       doc: host.doc,
       nav: { userAgent: 'Windows' },
       perf,
-      runDebugger: () => { now += 150 },
+      runDebugger: () => { now += 300 },
       onBlock: () => { blocked += 1 },
     })
 
