@@ -5,6 +5,7 @@ import { Diorama } from './components/Diorama.jsx'
 import { PaperCutoutFilter } from './components/PaperCutoutFilter.jsx'
 import { usePaperFold } from './lib/usePaperFold.js'
 import { useBackgroundAudio } from './lib/useBackgroundAudio.js'
+import { useProtection } from './lib/security.js'
 import { atlasStyle } from './lib/atlas.js'
 import { fetchRemoteRsvp, readGuestFromUrl, readSavedRsvp, submitRsvpRecord } from './lib/rsvpSheet.js'
 import { content, design, music, rsvpEndpoint } from './invitation.js'
@@ -292,6 +293,7 @@ function RsvpSection({ visible, copy, guest, remoteRecord, defaultGuest, modalOp
 }
 
 export function App() {
+  useProtection()
   const paperFilterId = `paper-cutline-${useId()}`
   preload(design.cover.art, { as: 'image' })
   preload(design.cover.grain, { as: 'image' })
