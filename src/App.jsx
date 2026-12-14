@@ -45,7 +45,6 @@ function RsvpSection({ visible, copy, guest, remoteRecord, defaultGuest, modalOp
   const initialPrefill = guest.hasCustomName ? guest.name : ''
   const [attendance, setAttendance] = useState(() => saved?.attendance ?? '')
   const [guestName, setGuestName] = useState(() => saved?.name ?? initialPrefill)
-  const [pax, setPax] = useState(() => saved?.pax ?? '1')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const backdropPressedRef = useRef(false)
@@ -55,7 +54,6 @@ function RsvpSection({ visible, copy, guest, remoteRecord, defaultGuest, modalOp
     setSaved(remoteRecord)
     setAttendance(remoteRecord.attendance || '')
     if (remoteRecord.name) setGuestName(remoteRecord.name)
-    if (remoteRecord.pax) setPax(remoteRecord.pax)
   }, [remoteRecord])
 
   const stop = (event) => event.stopPropagation()
@@ -65,7 +63,6 @@ function RsvpSection({ visible, copy, guest, remoteRecord, defaultGuest, modalOp
     if (saved) {
       setAttendance(saved.attendance)
       setGuestName(saved.name || initialPrefill)
-      setPax(saved.pax || '1')
     } else if (!guestName && initialPrefill) {
       setGuestName(initialPrefill)
     }
@@ -98,24 +95,20 @@ function RsvpSection({ visible, copy, guest, remoteRecord, defaultGuest, modalOp
   const handleSubmit = async (event) => {
     event.preventDefault()
     event.stopPropagation()
-    if (!attendance) {
-      setError('Mohon pilih Hadir atau Tidak Hadir terlebih dahulu.')
-      return
-    }
     const cleanName = guestName.trim()
     if (!cleanName) {
       setError('Mohon isi nama Anda terlebih dahulu.')
       return
     }
+    if (!attendance) {
+      setError('Mohon pilih Hadir atau Tidak Hadir terlebih dahulu.')
+      return
+    }
     setSubmitting(true)
-    const effectivePax = attendance === 'hadir' ? pax || '1' : ''
-    const notesText = attendance === 'hadir' ? `${effectivePax} Pax` : '-'
     const record = {
       uid: guest.uid || '',
       attendance,
       name: cleanName,
-      pax: effectivePax,
-      notes: notesText,
       invitedAs: guest.name || defaultGuest,
       submittedAt: new Date().toISOString(),
     }
@@ -209,6 +202,22 @@ function RsvpSection({ visible, copy, guest, remoteRecord, defaultGuest, modalOp
                   </button>
                 </div>
 
+                <label className="rsvp-field">
+                  <span className="rsvp-field-label">{copy.nameLabel}</span>
+                  <input
+                    type="text"
+                    className="rsvp-input"
+                    value={guestName}
+                    placeholder={copy.namePlaceholder}
+                    maxLength={60}
+                    autoComplete="name"
+                    onChange={(event) => {
+                      setGuestName(event.target.value)
+                      if (error) setError('')
+                    }}
+                  />
+                </label>
+
                 <div className="rsvp-field">
                   <span className="rsvp-field-label">{copy.question}</span>
                   <div className="rsvp-dock-buttons" role="group" aria-label={copy.question}>
@@ -236,41 +245,6 @@ function RsvpSection({ visible, copy, guest, remoteRecord, defaultGuest, modalOp
                     </button>
                   </div>
                 </div>
-
-                <label className="rsvp-field">
-                  <span className="rsvp-field-label">{copy.nameLabel}</span>
-                  <input
-                    type="text"
-                    className="rsvp-input"
-                    value={guestName}
-                    placeholder={copy.namePlaceholder}
-                    maxLength={60}
-                    autoComplete="name"
-                    onChange={(event) => {
-                      setGuestName(event.target.value)
-                      if (error) setError('')
-                    }}
-                  />
-                </label>
-
-                {attendance !== 'tidak' ? (
-                  <div className="rsvp-field">
-                    <span className="rsvp-field-label">{copy.paxLabel}</span>
-                    <div className="rsvp-pax-row" role="group" aria-label={copy.paxLabel}>
-                      {(copy.paxOptions || ['1', '2', '3', '4+']).map((opt) => (
-                        <button
-                          key={opt}
-                          type="button"
-                          className={`rsvp-chip${pax === opt ? ' rsvp-chip--active' : ''}`}
-                          aria-pressed={pax === opt}
-                          onClick={() => setPax(opt)}
-                        >
-                          {opt} Tamu
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
 
                 {copy.noteText ? <p className="rsvp-note-box">{copy.noteText}</p> : null}
 

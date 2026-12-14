@@ -718,33 +718,6 @@ button, input { font: inherit; -webkit-tap-highlight-color: transparent; }
   border-color: #5b789f;
   box-shadow: 0 0 0 2px rgba(91, 120, 159, 0.18);
 }
-.rsvp-pax-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-}
-.rsvp-chip {
-  height: 32px;
-  padding: 0 6px;
-  border-radius: 999px;
-  border: 1px solid #d1c6d9;
-  background: #f6f2f8;
-  color: #54435e;
-  font: 600 11px/1 "DM Sans", system-ui, sans-serif;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 110ms ease, border-color 110ms ease, color 60ms ease, box-shadow 120ms ease;
-}
-.rsvp-chip:hover { background: #ede6f1; }
-.rsvp-chip.rsvp-chip--active,
-.rsvp-chip.rsvp-chip--active:hover,
-.rsvp-chip.rsvp-chip--active:focus-visible {
-  background: #46658c;
-  border-color: #46658c;
-  color: #ffffff;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(58, 86, 122, 0.22);
-}
 .rsvp-note-box {
   margin: 0;
   padding: 8px 10px;
